@@ -1,0 +1,6 @@
+{
+  "name": "MindEase Wellness",
+  "description": "MindEase Lumina - Premium wellness sanctuary with AI Coach, Mind Garden, Meditation, Exercises, Plant Guides, Shop, Reels, and Supabase database integration.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

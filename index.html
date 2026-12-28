@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MindEase - Mental Wellness & Sanctuary</title>
+    <script>
+      (function() {
+        if (typeof window === 'undefined') return;
+        var NativeWebSocket = window.WebSocket;
+        if (!NativeWebSocket) return;
+
+        function DummyWebSocket(url, protocols) {
+          this.url = String(url);
+          this.protocol = Array.isArray(protocols) ? protocols[0] : (protocols || '');
+          this.readyState = 3; // CLOSED
+          this.bufferedAmount = 0;
+          this.extensions = '';
+          this.binaryType = 'blob';
+          this.onopen = null;
+          this.onmessage = null;
+          this.onerror = null;
+          this.onclose = null;
+        }
+        DummyWebSocket.prototype = {
+          CONNECTING: 0,
+          OPEN: 1,
+          CLOSING: 2,
+          CLOSED: 3,
+          addEventListener: function() {},
+          removeEventListener: function() {},
+          dispatchEvent: function() { return true; },
+          send: function() {},
+          close: function() {},
+        };
+
+        var WrappedWebSocket = function(url, protocols) {
+          var isViteHmr =
+            protocols === 'vite-hmr' ||
+            (Array.isArray(protocols) && protocols.indexOf('vite-hmr') !== -1) ||
+            (typeof url === 'string' && (url.indexOf('vite-hmr') !== -1 || url.indexOf('/@vite/') !== -1));
+          
+          if (isViteHmr) {
+            return new DummyWebSocket(url, protocols);
+          }
+          return new NativeWebSocket(url, protocols);
+        };
+
+        WrappedWebSocket.prototype = NativeWebSocket.prototype;
+        WrappedWebSocket.CONNECTING = 0;
+        WrappedWebSocket.OPEN = 1;
+        WrappedWebSocket.CLOSING = 2;
+        WrappedWebSocket.CLOSED = 3;
+        window.WebSocket = WrappedWebSocket;
+
+        window.addEventListener('unhandledrejection', function(event) {
+          if (
+            event &&
+            event.reason &&
+            (String(event.reason).indexOf('WebSocket closed without opened') !== -1 ||
+             String(event.reason.message || '').indexOf('WebSocket closed without opened') !== -1)
+          ) {
+            event.preventDefault();
+          }
+        });
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+
